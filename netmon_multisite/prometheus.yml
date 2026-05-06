@@ -1,0 +1,254 @@
+global:
+ scrape_interval:     15s
+ evaluation_interval: 15s
+
+scrape_configs:
+
+# ════════════════════════════════════════════════════════════
+#  SITE 1 — VINH (10.0.x.x)
+#  pfSense ZT: 172.24.0.110 | LAN: 10.0.255.254
+# ════════════════════════════════════════════════════════════
+
+ # pfSense — SNMP (cài package SNMP trên pfSense WebGUI)
+ - job_name: 'snmp-pfsense-vinh'
+   metrics_path: /snmp
+   params:
+     module: [if_mib]
+     target: ['172.24.0.110']
+   static_configs:
+     - targets: ['localhost:9116']
+       labels:
+         device: 'pfSense'
+         site: 'Vinh'
+         role: 'firewall'
+   relabel_configs:
+     - source_labels: [__param_target]
+       target_label: instance
+
+ # Core-Router
+ - job_name: 'snmp-core-router-vinh'
+   metrics_path: /snmp
+   params:
+     module: [if_mib]
+     target: ['10.0.0.1']
+   static_configs:
+     - targets: ['localhost:9116']
+       labels:
+         device: 'Core-Router'
+         site: 'Vinh'
+         role: 'router'
+   relabel_configs:
+     - source_labels: [__param_target]
+       target_label: instance
+
+ # SwitchL3A
+ - job_name: 'snmp-switchl3a-vinh'
+   metrics_path: /snmp
+   params:
+     module: [if_mib]
+     target: ['10.0.0.2']
+   static_configs:
+     - targets: ['localhost:9116']
+       labels:
+         device: 'SwitchL3A'
+         site: 'Vinh'
+         role: 'switch'
+   relabel_configs:
+     - source_labels: [__param_target]
+       target_label: instance
+
+ # SwitchL3B
+ - job_name: 'snmp-switchl3b-vinh'
+   metrics_path: /snmp
+   params:
+     module: [if_mib]
+     target: ['10.0.0.3']
+   static_configs:
+     - targets: ['localhost:9116']
+       labels:
+         device: 'SwitchL3B'
+         site: 'Vinh'
+         role: 'switch'
+   relabel_configs:
+     - source_labels: [__param_target]
+       target_label: instance
+
+ # Server01 — DNS + FTP (Node Exporter)
+ - job_name: 'node-server01-vinh'
+   static_configs:
+     - targets: ['10.0.201.10:9100']
+       labels:
+         device: 'Server01'
+         site: 'Vinh'
+         role: 'dns-ftp'
+
+ # Server02 — Web (Node Exporter)
+ - job_name: 'node-server02-vinh'
+   static_configs:
+     - targets: ['10.0.200.10:9100']
+       labels:
+         device: 'Server02'
+         site: 'Vinh'
+         role: 'web'
+
+# ════════════════════════════════════════════════════════════
+#  SITE 2 — VƯƠNG (10.1.x.x)
+#  pfSense ZT: 172.24.0.111 | LAN: 10.1.255.254
+# ════════════════════════════════════════════════════════════
+
+ - job_name: 'snmp-pfsense-vuong'
+   metrics_path: /snmp
+   params:
+     module: [if_mib]
+     target: ['172.24.0.111']
+   static_configs:
+     - targets: ['localhost:9116']
+       labels:
+         device: 'pfSense'
+         site: 'Vuong'
+         role: 'firewall'
+   relabel_configs:
+     - source_labels: [__param_target]
+       target_label: instance
+
+ - job_name: 'snmp-core-router-vuong'
+   metrics_path: /snmp
+   params:
+     module: [if_mib]
+     target: ['10.1.0.1']
+   static_configs:
+     - targets: ['localhost:9116']
+       labels:
+         device: 'Core-Router'
+         site: 'Vuong'
+         role: 'router'
+   relabel_configs:
+     - source_labels: [__param_target]
+       target_label: instance
+
+ - job_name: 'snmp-switchl3a-vuong'
+   metrics_path: /snmp
+   params:
+     module: [if_mib]
+     target: ['10.1.0.2']
+   static_configs:
+     - targets: ['localhost:9116']
+       labels:
+         device: 'SwitchL3A'
+         site: 'Vuong'
+         role: 'switch'
+   relabel_configs:
+     - source_labels: [__param_target]
+       target_label: instance
+
+ - job_name: 'snmp-switchl3b-vuong'
+   metrics_path: /snmp
+   params:
+     module: [if_mib]
+     target: ['10.1.0.3']
+   static_configs:
+     - targets: ['localhost:9116']
+       labels:
+         device: 'SwitchL3B'
+         site: 'Vuong'
+         role: 'switch'
+   relabel_configs:
+     - source_labels: [__param_target]
+       target_label: instance
+
+ - job_name: 'node-server01-vuong'
+   static_configs:
+     - targets: ['10.1.201.10:9100']
+       labels:
+         device: 'Server01'
+         site: 'Vuong'
+         role: 'dns-ftp'
+
+ - job_name: 'node-server02-vuong'
+   static_configs:
+     - targets: ['10.1.200.10:9100']
+       labels:
+         device: 'Server02'
+         site: 'Vuong'
+         role: 'web'
+
+# ════════════════════════════════════════════════════════════
+#  SITE 3 — VỸ (10.2.x.x)
+#  pfSense ZT: 172.24.0.112 | LAN: 10.2.255.254
+# ════════════════════════════════════════════════════════════
+
+ - job_name: 'snmp-pfsense-vy'
+   metrics_path: /snmp
+   params:
+     module: [if_mib]
+     target: ['172.24.0.112']
+   static_configs:
+     - targets: ['localhost:9116']
+       labels:
+         device: 'pfSense'
+         site: 'Vy'
+         role: 'firewall'
+   relabel_configs:
+     - source_labels: [__param_target]
+       target_label: instance
+
+ - job_name: 'snmp-core-router-vy'
+   metrics_path: /snmp
+   params:
+     module: [if_mib]
+     target: ['10.2.0.1']
+   static_configs:
+     - targets: ['localhost:9116']
+       labels:
+         device: 'Core-Router'
+         site: 'Vy'
+         role: 'router'
+   relabel_configs:
+     - source_labels: [__param_target]
+       target_label: instance
+
+ - job_name: 'snmp-switchl3a-vy'
+   metrics_path: /snmp
+   params:
+     module: [if_mib]
+     target: ['10.2.0.2']
+   static_configs:
+     - targets: ['localhost:9116']
+       labels:
+         device: 'SwitchL3A'
+         site: 'Vy'
+         role: 'switch'
+   relabel_configs:
+     - source_labels: [__param_target]
+       target_label: instance
+
+ - job_name: 'snmp-switchl3b-vy'
+   metrics_path: /snmp
+   params:
+     module: [if_mib]
+     target: ['10.2.0.3']
+   static_configs:
+     - targets: ['localhost:9116']
+       labels:
+         device: 'SwitchL3B'
+         site: 'Vy'
+         role: 'switch'
+   relabel_configs:
+     - source_labels: [__param_target]
+       target_label: instance
+
+ - job_name: 'node-server01-vy'
+   static_configs:
+     - targets: ['10.2.201.10:9100']
+       labels:
+         device: 'Server01'
+         site: 'Vy'
+         role: 'dns-ftp'
+
+ - job_name: 'node-server02-vy'
+   static_configs:
+     - targets: ['10.2.200.10:9100']
+       labels:
+         device: 'Server02'
+         site: 'Vy'
+         role: 'web'

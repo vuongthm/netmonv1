@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Network Monitor{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <a href="/" style="display:flex;align-items:center;gap:12px;text-decoration:none">
+      <div class="logo-icon">◈</div>
+      <div>
+        <div class="logo-text">NetMonitor</div>
+        <div class="logo-sub">v1 · PNETLab</div>
+      </div>
+    </a>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="/dashboard" class="nav-item {% if request.path == '/dashboard' %}active{% endif %}">
+      <span class="nav-icon">▦</span> Dashboard
+    </a>
+    <a href="/alerts" class="nav-item {% if request.path == '/alerts' %}active{% endif %}">
+      <span class="nav-icon">⚑</span> Cảnh báo
+      <span class="badge" id="unack-count" style="display:none"></span>
+    </a>
+
+    <a href="/ai" class="nav-item {% if request.path == '/ai' %}active{% endif %}">
+      <span class="nav-icon">◎</span> AI Agent
+      <span class="badge-beta">AI</span>
+    </a>
+
+    <a href="#" class="nav-item" style="opacity:.35;pointer-events:none">
+      <span class="nav-icon">🛡</span> Suricata IDS
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="version">Network Monitor</div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+    <div class="topbar-right">
+      <button id="theme-btn" class="btn-icon" onclick="toggleTheme()" title="Chuyển sáng/tối">☀</button>
+      <div class="status-chip">
+        <div class="dot dot-green"></div>
+        <span>Prometheus</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">{% block content %}{% endblock %}</div>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ── Clock ─────────────────────────────────────────────────────
+setInterval(() => {
+  document.getElementById('clock').textContent =
+    new Date().toLocaleTimeString('vi-VN');
+}, 1000);
+
+// ── Alert badge ───────────────────────────────────────────────
+async function updateBadge() {
+  try {
+    const r = await fetch('/api/alerts/stats');
+    const d = await r.json();
+    const el = document.getElementById('unack-count');
+    if (d.unacknowledged > 0) {
+      el.textContent = d.unacknowledged;
+      el.style.display = 'inline-block';
+    } else {
+      el.style.display = 'none';
+    }
+  } catch(e) {}
+}
+setInterval(updateBadge, 10000);
+updateBadge();
+
+// ── Toast ─────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show';
+  setTimeout(() => t.className = 'toast', 2800);
+}
+
+// ── Theme — áp dụng toàn hệ thống qua localStorage ───────────
+function _applyTheme(theme) {
+  document.body.classList.toggle('light', theme === 'light');
+  const btn = document.getElementById('theme-btn');
+  if (btn) btn.textContent = theme === 'light' ? '🌙' : '☀';
+}
+
+function toggleTheme() {
+  const cur  = localStorage.getItem('nm-theme') || 'dark';
+  const next = cur === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('nm-theme', next);
+  _applyTheme(next);
+}
+
+// Áp dụng theme ngay khi load trang — trước khi render để tránh flash
+(function() {
+  const theme = localStorage.getItem('nm-theme') || 'dark';
+  _applyTheme(theme);
+})();
+</script>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

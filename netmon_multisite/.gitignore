@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+data/*.json
+models/*.pkl
+*.log
+.DS_Store
